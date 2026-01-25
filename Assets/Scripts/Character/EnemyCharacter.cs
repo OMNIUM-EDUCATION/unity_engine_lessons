@@ -4,11 +4,16 @@ namespace OmniumLessons
 {
     public class EnemyCharacter : Character
     {
-        [SerializeField] private Character _targetCharacter;
         [SerializeField] private AiState _aiState;
+        
+        // Цель наших противников всегда только мы, игрок. На уроке #3 мы убираем локальную переменную как ссылку на цель,
+        // и назначаем целью игрока из нашей фабрики персонажей
+        public override Character CharacterTarget => GameManager.Instance.CharacterFactory.Player;
 
         // Говорим, что мы хотим изменить базовый класс Start()
-        public override void Start()
+        
+        // override метод Start() переименован в Initialize() для нашей базовой архитектуры, заложенной в уроке #3
+        public override void Initialize()
         {
             // на всякий случай проверяем, есть ли в _characterData ссылка на нужные нам данные
             if (_characterData == null)
@@ -19,19 +24,13 @@ namespace OmniumLessons
                 // такой подход в местах, где данные часто обновляются. Например, в методе Update()
                 _characterData = GetComponent<CharacterData>();
             }
-
-            if (_targetCharacter == null)
-            {
-                // Можно проводить поиск каких-либо объектов на сцене по типу, тегу или еще каким-либо данным.
-                // Еще более тяжелая операция для выполнения. При правильном подходе, всегда можно обойтись без нее.
-                _targetCharacter = GameObject.FindObjectOfType<PlayerCharacter>();
-            }
             
             // Вызов кода из оригинального метода Start() из класса Character через ключевое слово base.
-            base.Start();
+            base.Initialize();
             
             // для врагов мы создаем EnemyLiveComponent, с особым поведением для противника
-            LiveComponent = new EnemyLiveComponent();
+            // С уроком #3 передаем в класс this, то есть ЭТОТ EnemyCharacter
+            LiveComponent = new EnemyLiveComponent(this);
             
             AttackComponent = new CharacterAttackComponent();
             AttackComponent.Initialize(_characterData);
@@ -55,18 +54,20 @@ namespace OmniumLessons
                     Attack();
                     return;
             }
+
+            AttackComponent.OnUpdate();
         }
 
         private void Move()
         {
-            Vector3 direction = _targetCharacter.transform.position - _characterData.CharacterTransform.transform.position;
+            Vector3 direction = CharacterTarget.transform.position - _characterData.CharacterTransform.transform.position;
             direction.Normalize();
             
             MovableComponent.Move(direction);
             MovableComponent.Rotation(direction);
             
             // меняем состояние на атаку, если приблизились
-            if (Vector3.Distance(_targetCharacter.transform.position,
+            if (Vector3.Distance(CharacterTarget.transform.position,
                     _characterData.CharacterController.transform.position) <= 3)
             {
                 _aiState = AiState.Attack;
@@ -76,10 +77,10 @@ namespace OmniumLessons
 
         private void Attack()
         {
-            AttackComponent.MakeDamage(_targetCharacter);
+            AttackComponent.MakeDamage(CharacterTarget);
             
             // меняем состояние на движение, если игрок отошел
-            if (Vector3.Distance(_targetCharacter.transform.position,
+            if (Vector3.Distance(CharacterTarget.transform.position,
                     _characterData.CharacterController.transform.position) > 3)
             {
                 _aiState = AiState.MoveToTarget;

@@ -6,6 +6,8 @@ namespace OmniumLessons
 {
     public class CharacterData : MonoBehaviour
     {
+        // Добавляем информацию о стоимости нашего персонажа за его убийство
+        [SerializeField] private int _scoreCost;
         [SerializeField] private float _defaultSpeed;
         [SerializeField] private Transform _characterTransform;
         [SerializeField] private CharacterController _characterController;
@@ -24,5 +26,6 @@ namespace OmniumLessons
         public CharacterController CharacterController => _characterController;
         
         public Transform CharacterTransform => _characterTransform;
+        public int ScoreCost => _scoreCost;
     }
 }

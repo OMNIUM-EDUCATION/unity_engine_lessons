@@ -8,7 +8,9 @@ namespace OmniumLessons
 {
     public class EnemyLiveComponent : ILiveComponent
     {
-        public event Action OnDeath;
+        public event Action<Character>  OnCharacterDeath;
+
+        private Character _characterOwner;
 
         private float _health;
 
@@ -28,7 +30,7 @@ namespace OmniumLessons
                 {
                     _health = 0;
                     // ... или даже вызывать методы и обращаться к другим свойствам
-                    OnDeath?.Invoke();
+                    OnCharacterDeath?.Invoke(_characterOwner);
                 }
                 // Альтернатива: Mathf.Clamp(_health, 0, MaxHealth);
             }
@@ -38,8 +40,10 @@ namespace OmniumLessons
         // Конструктор - это инициализирующий метод. Он нужен для правильного формирования класса перед началом его работы.
         // Он вызывается в момент создания экземпляра класса, в нашем случае, когда мы делаем: new PlayerLiveComponent().
         // Важный момент, классы, унаследованные от MonoBehaviour не имеют конструктора, т.к. они инициализируются системой Unity
-        public EnemyLiveComponent()
+        // Обновление с уроком №3: в конструктор передаем ссылку на владельца компонента, чтобы корректно вызывать триггер смерти.
+        public EnemyLiveComponent(Character characterOwner)
         {
+            _characterOwner = characterOwner;
             _health = MaxHealth;
         }
         

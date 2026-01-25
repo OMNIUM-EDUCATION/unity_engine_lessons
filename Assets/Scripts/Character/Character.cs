@@ -6,6 +6,16 @@ namespace OmniumLessons
     // Своего рода, мы говорим, что "этот класс - заготовка для других классов"
     public abstract class Character : MonoBehaviour
     {
+        public CharacterData CharacterData => _characterData;
+
+        // Добавляем информацию о типе нашего персонажа
+        public CharacterType CharacterType => _characterType;
+        
+        [SerializeField] protected CharacterType _characterType;
+        
+        // Добавляем ссылку на ближайшую цель нашего персонажа
+        public virtual Character CharacterTarget { get; }
+        
         // ключевое слово protected - это что-то между public и private.
         // Оно говорит следующее: переменная недоступна другим классам, за исключением классов-наследников.
         // Для нас это PlayerCharacter и EnemyCharacter, они смогут пользовать данной переменной.
@@ -20,7 +30,11 @@ namespace OmniumLessons
         
         // ключевое слово virtual говорит нам о том, что данный метод Start() можно переопределить.
         // Т.е. класс-наследник может дополнить его, изменить или полностью переписать выполняемые им задачи.
-        public virtual void Start()
+        
+        // Здесь произошел рефактор на 3 уроке. Ввиду того, что нам нужно контролировать начальную и повторную инициализацию
+        // персонажа, мы заменили метод Start() на метод Initialize(), который вызываем в нужный нам в игре момент.
+        // Соответственно, override методы также были переименованы из Start() в Initialize() в классах-наследниках.
+        public virtual void Initialize()
         {
             // Создаем новый экземпляр (копию) класса 
             MovableComponent = new CharacterMovementComponent();

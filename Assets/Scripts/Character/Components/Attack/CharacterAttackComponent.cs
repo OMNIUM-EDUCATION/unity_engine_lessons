@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmniumLessons
@@ -22,14 +20,8 @@ namespace OmniumLessons
         }
         
         public void MakeDamage(Character damageTarget) {
-            // Чтобы не наносить урон каждый кадр, мы ограничим возможность нанесения урона до одной атаки в секунду
-            // На самом деле, это не совсем корректная реализация. Фактически, нам надо считать _lockDamageTime каждый кадр,
-            // а мы это делаем только в тот момент, когда пытаемся ударить. Но для примера нам пока подойдет такой вариант.
             if (_lockDamageTime > 0)
-            {
-                _lockDamageTime -= Time.deltaTime;
                 return;
-            }
             
             // Мы не можем бить уже мертвую цель или цель, у которой нет фактического здоровья
             if (damageTarget == null || damageTarget.LiveComponent == null)
@@ -42,20 +34,19 @@ namespace OmniumLessons
             if (!damageTarget.LiveComponent.IsAlive)
                 return;
             
-            // Для типа данных Vector3 существуют различные математические реализации.
-            // В данном случае, мы просим вернуть нам дистанцию между двумя точками в пространстве и сравнить с числом 3.
-            if (Vector3.Distance(damageTarget.transform.position,
-                    _characterData.CharacterController.transform.position) > 3)
-            {
-                // Мы не можем атаковать, если цель слишком далеко.
-                return;
-            }
-            
             // наносим урон по цели
             damageTarget.LiveComponent.GetDamage(Damage);
 
             // сбрасываем наш счетчик времени
             _lockDamageTime = _lockDamageTimeMax;
+        }
+
+        public void OnUpdate()
+        {
+            // Чтобы не наносить урон каждый кадр, мы ограничим возможность нанесения урона до одной атаки в секунду
+            // Как писал я об этом в коммите для урока №2, это лучше делать в апдейте
+            if (_lockDamageTime > 0)
+                _lockDamageTime -= Time.deltaTime;
         }
     }
 }
