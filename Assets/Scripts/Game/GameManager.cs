@@ -9,6 +9,7 @@ namespace OmniumLessons
         // все ссылки на наши данные и внешние классы
         [SerializeField] private CharacterFactory _characterFactory;
         [SerializeField] private GameData _gameData;
+        [SerializeField] private WindowsService _windowsService;
         
         private bool _isGameActive = false;
         private  float _gameTimeSec = 0;
@@ -22,8 +23,18 @@ namespace OmniumLessons
         
         
         public ScoreManager ScoreManager { get; private set; }
+        public WindowsService WindowsService => _windowsService;
         
         public CharacterFactory CharacterFactory => _characterFactory;
+        public bool IsGameActive => _isGameActive;
+        public float GameTime => _gameTimeSec;
+
+        // Добавим концептуально еще понятие "игра на паузе", в отличие от нашего урока. В целом, ничего не поменяется, но сам контроль над игрой станет более гибким.
+        public bool IsGamePaused
+        {
+            get;
+            set;
+        } = true;
         
         // Метод Awake() аналогичен методу Start(), но вызывается раньше в этом же кадре.
         // То есть, сначала будут вызваны все методы Awake() новых объектов на сцене, а затем все методы Start()
@@ -55,6 +66,8 @@ namespace OmniumLessons
             // ScoreManager - еще один пример класса, не унаследованного от MonoBehaviour. Его не существует в сцене игры, поэтому нужно создать его напрямую.
             // Буквально: сделайте мне НОВЫЙ ScoreManager. Заметьте, у класса есть полноценный конструктор. Об этом мы говорили на уроке #2.
             ScoreManager = new ScoreManager();
+            // не забудем провести инициализацию нового сервиса
+            _windowsService.Initialize();
         }
 
         public void StartGame()
@@ -83,12 +96,13 @@ namespace OmniumLessons
         
             // После всех проделанных манипуляций, мы переводим наш статус игры в запущенный.
             _isGameActive = true;
+            IsGamePaused = false;
         }
 
         private void Update()
         {
             // Если после if идет внутри фигурных скобок вызов только одной команды, то скобки можно опустить
-            if (!_isGameActive)
+            if (!_isGameActive || IsGamePaused)
                 return;
             
             _gameTimeSec += Time.deltaTime;
@@ -196,6 +210,9 @@ namespace OmniumLessons
             Debug.LogError("ScoreMax = " + ScoreManager.ScoreMax);
             ScoreManager.CompleteMatch();
             _isGameActive = false;
+            IsGamePaused = true;
+            
+            WindowsService.ShowWindow<DefeatWindow>(false);
         }
 
         // Мы пережили игровое время, успешно завершаем игру.
@@ -204,6 +221,9 @@ namespace OmniumLessons
             Debug.Log("Game Over! Time's up!");
             ScoreManager.CompleteMatch();
             _isGameActive = false;
+            IsGamePaused = true;
+            
+            WindowsService.ShowWindow<VictoryWindow>(false);
         }
     }
 }

@@ -9,6 +9,7 @@ namespace OmniumLessons
     public class EnemyLiveComponent : ILiveComponent
     {
         public event Action<Character>  OnCharacterDeath;
+        public event Action<Character> OnCharacterHealthChange;
 
         private Character _characterOwner;
 
@@ -51,6 +52,7 @@ namespace OmniumLessons
         {
             // Пусть враги в нашем примере получают тысячекратный урон в отличие от игрока.
             Health -= damage * 1000;
+            OnCharacterHealthChange?.Invoke(_characterOwner);
         }
     }
 }
