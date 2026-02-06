@@ -1,10 +1,10 @@
 namespace OmniumLessons {
-    public interface IAttackComponent {
+    // наследоваться можно от нескольких интерфейсов
+    // и интерфейсы также могут наследоваться от других интерфейсов
+    public interface IAttackComponent : ICharacterComponent, IUpdatableComponent {
         public int Damage { get; }
-
-        public void Initialize(CharacterData characterData);
-
-        public void MakeDamage(Character damageTarget);
+        
+        public void MakeAttack();
 
         public void OnUpdate();
     }

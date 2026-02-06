@@ -12,7 +12,7 @@ namespace OmniumLessons
 	// Атрибут CreateAssetMenu делает то, что прописано в названии: выводит пункт в меню, для быстрого создания новых GameData
 	// В данном случае, правой кнопкой мыши в окне Unity Project => Create => ZombieIO => GameData.
 	// Будет создан файл с именем GameData.
-	[CreateAssetMenu(fileName = "GameData", menuName = "ZombieIO/GameData")]
+	[CreateAssetMenu(fileName = "GameData", menuName = "Omnium Lessons/GameData")]
 	public class GameData : ScriptableObject
 	{
 		[SerializeField] private float gameTimeMinutesMax = 15;

@@ -1,11 +1,10 @@
-using System.Xml;
 using UnityEngine;
 
 namespace OmniumLessons
 {
-	public class CharacterMovementComponent : IMovable
+	public class CharacterMovementComponent : IMovementComponent
 	{
-		private CharacterData characterData;
+		private Character character;
 		private float _speed;
 
 		public float Speed
@@ -19,16 +18,12 @@ namespace OmniumLessons
 			}
 		}
 
-		// Мы создаем этот метод для инициализации экземпляра класса, чтобы передать ему нужные данные.
-		public void Initialize(CharacterData characterData)
+		public Vector3 Position { get; private set; }
+
+		public void Initialize(Character character)
 		{
-			// Ключевое слово this говорит о том, что _characterData принадлежит конкретно этому экземпляру класса.
-			// Требуется когда, например, входящая переменная и переменная класса одинаково называются.
-			// Например, как в нашем случае
-			this.characterData = characterData;
-			
-			// Присваиваем переменной _speed новое значение
-			_speed = characterData.DefaultSpeed;
+			this.character = character;
+			_speed = character.CharacterData.DefaultSpeed;
 		}
 
 		// Прописывать используемый namespace можно и напрямую.
@@ -38,7 +33,11 @@ namespace OmniumLessons
 			// Если нет направления движения, мы прерываем выполнение метода Move()
 			// Для этого мы используем слово return.
 			if (direction == Vector3.zero)
+			{
+				// сбрасываем переменную анимации передвижения в 0, чтобы переключиться на Idle анимацию
+				character.AnimationComponent.SetValue("Movement", 0);
 				return;
+			}
 			
 			// Это вычисление угла (в градусах) направления движения объекта на плоскости.
 			// Mathf.Atan2 — находит угол в радианах по координатам X и Z
@@ -49,7 +48,12 @@ namespace OmniumLessons
 			Vector3 move = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
 			
 			// Обращаемся к CharacterController из переменной _characterData, чтобы передать смещение
-			characterData.CharacterController.Move(move * Speed * Time.deltaTime);
+			character.CharacterData.CharacterController.Move(move * Speed * Time.deltaTime);
+			
+			// контролируем анимацию в зависимости от наклона стика/ силы нажатия кнопок
+			character.AnimationComponent.SetValue("Movement", direction.magnitude);
+			
+			Position = character.transform.position;
 		}
 
 		public void Rotation(Vector3 direction)
@@ -62,13 +66,13 @@ namespace OmniumLessons
 			float smooth = 0.1f;
 			float targetAngle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
 			float angle = Mathf.SmoothDampAngle(
-				characterData.CharacterTransform.eulerAngles.y,
+				character.CharacterData.CharacterTransform.eulerAngles.y,
 				targetAngle,
 				ref smooth,
 				smooth);
 			
 			// передаем направление в компонент Transform
-			characterData.CharacterTransform.rotation = Quaternion.Euler(0, angle, 0);
+			character.CharacterData.CharacterTransform.rotation = Quaternion.Euler(0, angle, 0);
 		}
 	}
 }

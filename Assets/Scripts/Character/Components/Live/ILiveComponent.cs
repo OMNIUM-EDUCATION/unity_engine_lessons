@@ -2,7 +2,7 @@ using System;
 
 namespace OmniumLessons
 {
-	public interface ILiveComponent
+	public interface ILiveComponent : ICharacterComponent
 	{
 		// event - это оповещение: объект «кричит», если персонаж умер.
 		// Action — список тех, кто услышит этот крик и выполнит свою работу 

@@ -17,6 +17,8 @@ namespace OmniumLessons
         // Зачем нам нужна такая реализация, увидите чуть ниже
         private Dictionary<Type, Window> windowsDictionary;
 
+        private Window _lastOpenedWindow;
+
 
         public void Initialize()
         {
@@ -44,6 +46,10 @@ namespace OmniumLessons
 
         public void ShowWindow<T>(bool isImmediately) where T : Window
         {
+            // немного расширим наш менеджер окон - пусть каждое новое окно закрывает старое
+            if (_lastOpenedWindow != null)
+                _lastOpenedWindow.Hide(isImmediately);
+            
             var window = windowsDictionary[typeof(T)] as T;
             if (window == null)
             {
@@ -52,6 +58,7 @@ namespace OmniumLessons
             }
 
             window.Show(isImmediately);
+            _lastOpenedWindow = window;
         }
 
         public void HideWindow<T>(bool isImmediately) where T : Window

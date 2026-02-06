@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmniumLessons
@@ -8,9 +6,12 @@ namespace OmniumLessons
     {
         // Добавляем информацию о стоимости нашего персонажа за его убийство
         [SerializeField] private int _scoreCost;
+        [SerializeField] private int _baseDamage;
         [SerializeField] private float _defaultSpeed;
         [SerializeField] private Transform _characterTransform;
         [SerializeField] private CharacterController _characterController;
+        [SerializeField] private Animator _animator;
+        [SerializeField] private WeaponData _starterWeaponData;
 
         // Ниже представлены свойство. Они похожи на переменные по своей сути.
         // Они управляют доступом к данным через методы get и set.
@@ -23,9 +24,12 @@ namespace OmniumLessons
         }
         
         // Сокращенная форма написания свойства
+        public int BaseDamage => _baseDamage;
         public CharacterController CharacterController => _characterController;
         
         public Transform CharacterTransform => _characterTransform;
         public int ScoreCost => _scoreCost;
+        public Animator Animator => _animator;
+        public WeaponData StarterWeaponData => _starterWeaponData;
     }
 }

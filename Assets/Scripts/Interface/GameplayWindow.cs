@@ -17,14 +17,26 @@ namespace OmniumLessons
         [Space] [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text scoreText;
 
+        private Character _currentPlayer;
+
 
         protected override void OpenStart()
         {
             base.OpenStart();
+            
+            if (_currentPlayer != null && _currentPlayer.LiveComponent != null)
+            {
+                _currentPlayer.LiveComponent.OnCharacterHealthChange -= UpdateHealthVisual;
+            }
+            
             var player = GameManager.Instance.CharacterFactory.Player;
 
-            UpdateHealthVisual(player);
-            player.LiveComponent.OnCharacterHealthChange += UpdateHealthVisual;
+            if (player != null && player.LiveComponent != null)
+            {
+                _currentPlayer = player;
+                UpdateHealthVisual(player);
+                player.LiveComponent.OnCharacterHealthChange += UpdateHealthVisual;
+            }
 
             ScoreChangeHandler(GameManager.Instance.ScoreManager.GameScore);
             GameManager.Instance.ScoreManager.OnScoreChanged += ScoreChangeHandler;
@@ -38,11 +50,11 @@ namespace OmniumLessons
 
             GameManager.Instance.ScoreManager.OnScoreChanged -= ScoreChangeHandler;
 
-            var player = GameManager.Instance.CharacterFactory.Player;
-            if (player == null)
-                return;
-
-            player.LiveComponent.OnCharacterHealthChange -= UpdateHealthVisual;
+            if (_currentPlayer != null && _currentPlayer.LiveComponent != null)
+            {
+                _currentPlayer.LiveComponent.OnCharacterHealthChange -= UpdateHealthVisual;
+                _currentPlayer = null;
+            }
         }
 
         private void UpdateHealthVisual(Character character)

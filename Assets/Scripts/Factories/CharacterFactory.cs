@@ -59,7 +59,7 @@ namespace OmniumLessons
             
             if (characterType == CharacterType.DefaultPlayer)
                 Player = character;
-        
+            character.gameObject.SetActive(true);
             return character;
         }
         
@@ -70,7 +70,13 @@ namespace OmniumLessons
         {
             _activeCharactersPool.Remove(character);
             var characterType = character.CharacterType;
+            
+            if (!_disabledCharactersPool.ContainsKey(characterType))
+                _disabledCharactersPool.Add(characterType, new Queue<Character>());
+            
             _disabledCharactersPool[characterType].Enqueue(character);
+            
+            character.gameObject.SetActive(false);
         }
 
         // Получение персонажа из пула, если в пуле такой персонаж есть

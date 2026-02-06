@@ -35,7 +35,6 @@ namespace OmniumLessons
         private void StartGameHandler()
         {
             GameManager.Instance.StartGame();
-            GameManager.Instance.WindowsService.ShowWindow<GameplayWindow>(false);
             Hide(false);
         }
 

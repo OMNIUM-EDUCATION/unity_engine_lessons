@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace OmniumLessons
@@ -24,9 +25,13 @@ namespace OmniumLessons
         // Компоненты наших персонажей
         // В данном случае, в эти компоненты могут сделать запись только базовый класс Character и его наследники,
         // но получить их для дальнейшего взаимодействия с ними - любой класс извне, т.к. get является public, а set - protected
-        public IMovable MovableComponent { get; protected set; }
+        public IMovementComponent MovementComponent { get; protected set; }
         public ILiveComponent LiveComponent { get; protected set; }
         public IAttackComponent AttackComponent { get; protected set; }
+        public IAnimationComponent AnimationComponent { get; protected set; }
+        
+        
+        protected List<IUpdatableComponent> _updateComponents = new(4);
         
         // ключевое слово virtual говорит нам о том, что данный метод Start() можно переопределить.
         // Т.е. класс-наследник может дополнить его, изменить или полностью переписать выполняемые им задачи.
@@ -37,13 +42,23 @@ namespace OmniumLessons
         public virtual void Initialize()
         {
             // Создаем новый экземпляр (копию) класса 
-            MovableComponent = new CharacterMovementComponent();
+            MovementComponent = new CharacterMovementComponent();
             // Производим инициализацию, передаем нужные ему для работы данные
-            MovableComponent.Initialize(_characterData);
+            MovementComponent.Initialize(this);
+
+            AnimationComponent = new CharacterAnimationComponent();
+            AnimationComponent.Initialize(this);
         }
         
         // Абстрактные методы, аналогично методам из интерфейса, требуют своей реализации в классе-наследнике.
         // Это нужно по той же причине - обозначить, что класс должен уметь делать независимо от обстоятельств.
-        public abstract void Update();
+        public virtual void Update()
+        {
+            // Мы попробуем с вами внести все обновляемые компоннеты в список UpdateComponents
+            foreach (var updateComponent in _updateComponents)
+            {
+                updateComponent.OnUpdate();
+            }
+        }
     }
 }

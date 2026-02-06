@@ -73,10 +73,12 @@ namespace OmniumLessons
             
             // для игрока мы создаем PlayerLiveComponent, с особым поведением для игрока
             // С уроком #3 передаем в класс this, то есть ЭТОТ PLayerCharacter
-            LiveComponent = new PlayerLiveComponent(this);
+            LiveComponent = new PlayerLiveComponent();
+            LiveComponent.Initialize(this);
             
             AttackComponent = new CharacterAttackComponent();
-            AttackComponent.Initialize(_characterData);
+            AttackComponent.Initialize(this);
+            _updateComponents.Add(AttackComponent);
         }
         
         // abstract метод или метод, объявленный в интерфейсе, всегда нужно переписывать
@@ -84,7 +86,7 @@ namespace OmniumLessons
         public override void Update()
         {
             // Мы не можем двигать персонажа, если мертвы
-            if (!LiveComponent.IsAlive)
+            if (!LiveComponent.IsAlive || !GameManager.Instance.IsGameActive)
                 return;
             
             float moveHorizontal = Input.GetAxis("Horizontal");
@@ -93,28 +95,28 @@ namespace OmniumLessons
             Vector3 movementVector = new Vector3(moveHorizontal, 0.0f, moveVertical).normalized;
 
             // Вызываем наши методы ходьбы и поворота персонажа
-            MovableComponent.Move(movementVector);
-            MovableComponent.Rotation(movementVector);
+            MovementComponent.Move(movementVector);
+            MovementComponent.Rotation(movementVector);
             
             // На уроке №3 меняем направление вращения персонажа
             if (CharacterTarget == null)
             {
                 // если нет цели, вращаемся как раньше
-                MovableComponent.Rotation(movementVector);
+                MovementComponent.Rotation(movementVector);
             }
             else
             {
                 // Цель есть - поворачиваемся в сторону цели
                 Vector3 directionToTarget = CharacterTarget.transform.position - transform.position;
                 directionToTarget.Normalize();
-                MovableComponent.Rotation(directionToTarget);
+                MovementComponent.Rotation(directionToTarget);
         
                 // Если нажимаем на кнопку пробела, которая записана в InputManager как "Jump", то пытаемся атаковать цель.
                 if (Input.GetButtonDown("Jump"))
-                    AttackComponent.MakeDamage(CharacterTarget);
+                    AttackComponent.MakeAttack();
             }
             
-            AttackComponent.OnUpdate();
+            base.Update();
         }
     }
 }

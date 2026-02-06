@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using OmniumLessons.AudioSystem;
+using OmniumLessons.EffectsSystem;
 using UnityEngine;
 
 namespace OmniumLessons
@@ -10,6 +12,8 @@ namespace OmniumLessons
         [SerializeField] private CharacterFactory _characterFactory;
         [SerializeField] private GameData _gameData;
         [SerializeField] private WindowsService _windowsService;
+        [SerializeField] private EffectsFactory _effectsFactory;
+        [SerializeField] private SimpleAudioSystemService _audioSystem;
         
         private bool _isGameActive = false;
         private  float _gameTimeSec = 0;
@@ -26,6 +30,9 @@ namespace OmniumLessons
         public WindowsService WindowsService => _windowsService;
         
         public CharacterFactory CharacterFactory => _characterFactory;
+        public EffectsFactory EffectsFactory => _effectsFactory;
+        // Мы передаем аудио систему как интерфейс. Опять же, для гибкости. Вдруг, нам захочется добавить другую реализацию.
+        public IAudioSystemService AudioSystem => _audioSystem;
         public bool IsGameActive => _isGameActive;
         public float GameTime => _gameTimeSec;
 
@@ -78,6 +85,13 @@ namespace OmniumLessons
                 Debug.Log("Game is already active");
                 return;
             }
+
+            // нам нужно вернуть всех активных персонажей в пулл перед запуском новой игры
+            // делаем это до тех пор, пока пулл активных персонажей не очистится
+            while (_characterFactory.ActiveCharacters.Count > 0)
+            {
+                _characterFactory.ReturnCharacterToPool(_characterFactory.ActiveCharacters[0]);
+            }
             
             // Создаем или респавним, как получится, нашего персонажа
             var player = CharacterFactory.CreateCharacter(CharacterType.DefaultPlayer);
@@ -93,7 +107,9 @@ namespace OmniumLessons
             _timeBetweenEnemySpawn = _gameData.TimeBetweenEnemySpawn;
             // Перезапускаем счетчик очков в ScoreManager
             ScoreManager.StartGame();
-        
+            
+            WindowsService.ShowWindow<GameplayWindow>(false);
+            
             // После всех проделанных манипуляций, мы переводим наш статус игры в запущенный.
             _isGameActive = true;
             IsGamePaused = false;
@@ -126,7 +142,7 @@ namespace OmniumLessons
         // public event Action<Character> OnCharacterDeath;
         private void OnCharacterDeathHandler(Character deathCharacter)
         {
-            Debug.LogError("character " + deathCharacter.gameObject.name + " is dead");
+            var a = Mathf.Clamp01(276f);
             // Методом перебора определяем, что надо сделать, в зависимости от того, какой персонаж погиб.
             switch (deathCharacter.CharacterType)
             {
@@ -137,7 +153,6 @@ namespace OmniumLessons
                 // Если погиб враг - плюс к очкам.
                 case CharacterType.DefaultEnemy:
                     ScoreManager.AddScore(deathCharacter.CharacterData.ScoreCost);
-                    Debug.LogError("Score = " + ScoreManager.GameScore);
                     break;
             }
         

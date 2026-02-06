@@ -30,14 +30,17 @@ namespace OmniumLessons
             
             // для врагов мы создаем EnemyLiveComponent, с особым поведением для противника
             // С уроком #3 передаем в класс this, то есть ЭТОТ EnemyCharacter
-            LiveComponent = new EnemyLiveComponent(this);
+            LiveComponent = new EnemyLiveComponent();
+            LiveComponent.Initialize(this);
             
-            AttackComponent = new CharacterAttackComponent();
-            AttackComponent.Initialize(_characterData);
+            AttackComponent = new EnemyHandedAttackComponent();
+            AttackComponent.Initialize(this);
         }
         
         public override void Update()
         {
+            AttackComponent.OnUpdate();
+            
             // Выполняем код в зависимости от состояния нашего простого ИИ
             // Наравне с if, один из способов проверки данных на определенные значения
             switch (_aiState)
@@ -54,8 +57,6 @@ namespace OmniumLessons
                     Attack();
                     return;
             }
-
-            AttackComponent.OnUpdate();
         }
 
         private void Move()
@@ -63,13 +64,14 @@ namespace OmniumLessons
             Vector3 direction = CharacterTarget.transform.position - _characterData.CharacterTransform.transform.position;
             direction.Normalize();
             
-            MovableComponent.Move(direction);
-            MovableComponent.Rotation(direction);
+            MovementComponent.Move(direction);
+            MovementComponent.Rotation(direction);
             
             // меняем состояние на атаку, если приблизились
             if (Vector3.Distance(CharacterTarget.transform.position,
-                    _characterData.CharacterController.transform.position) <= 3)
+                    _characterData.CharacterController.transform.position) <= 1.5f)
             {
+                MovementComponent.Move(Vector3.zero);
                 _aiState = AiState.Attack;
                 return;
             }
@@ -77,11 +79,15 @@ namespace OmniumLessons
 
         private void Attack()
         {
-            AttackComponent.MakeDamage(CharacterTarget);
+            AttackComponent.MakeAttack();
+            
+            Vector3 direction = CharacterTarget.transform.position - _characterData.CharacterTransform.transform.position;
+            direction.Normalize();
+            MovementComponent.Rotation(direction);
             
             // меняем состояние на движение, если игрок отошел
             if (Vector3.Distance(CharacterTarget.transform.position,
-                    _characterData.CharacterController.transform.position) > 3)
+                    _characterData.CharacterController.transform.position) > 1.5f)
             {
                 _aiState = AiState.MoveToTarget;
                 return;
