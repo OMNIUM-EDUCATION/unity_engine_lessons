@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1206353854922193894}
   - component: {fileID: 6655934659396335850}
   - component: {fileID: 2587082133646911151}
+  - component: {fileID: 9187516777703519533}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -94,6 +95,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _characterType: 1
   _characterData: {fileID: 6655934659396335850}
+--- !u!114 &9187516777703519533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8462615250468522906}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38cbc9a9a6e7074abf1eca0cec360fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  levelData: {fileID: 11400000, guid: c094c9e34b1cc8c479f69d3eeb251ee1, type: 2}
 --- !u!1001 &8299940659514982455
 PrefabInstance:
   m_ObjectHideFlags: 0
