@@ -1,11 +1,11 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace OmniumLessons
 {
-    [RequireComponent(typeof(PlayerLevelSystem))] 
+    [RequireComponent(typeof(PlayerLevelSystem))]
     public class PlayerCharacter : Character
     {
-        public PlayerLevelSystem LevelSystem { get; private set; } 
+        public PlayerLevelSystem LevelSystem { get; private set; }
 
         public override Character CharacterTarget
         {
@@ -13,6 +13,7 @@ namespace OmniumLessons
             {
                 Character target = null;
                 float nearest = float.MaxValue;
+
                 var activePool = GameManager.Instance.CharacterFactory.ActiveCharacters;
 
                 foreach (var activeCharacter in activePool)
@@ -23,7 +24,11 @@ namespace OmniumLessons
                     if (!activeCharacter.LiveComponent.IsAlive)
                         continue;
 
-                    float distance = Vector3.Distance(activeCharacter.transform.position, transform.position);
+                    float distance = Vector3.Distance(
+                        activeCharacter.transform.position,
+                        transform.position
+                    );
+
                     if (distance < nearest)
                     {
                         nearest = distance;
@@ -42,29 +47,37 @@ namespace OmniumLessons
 
             base.Initialize();
 
-            LiveComponent = new PlayerLiveComponent();
-            LiveComponent.Initialize(this);
+            ILiveComponent baseLive = new PlayerLiveComponent();
+            baseLive.Initialize(this);
+
+            LiveComponent = baseLive;
+
+            Debug.Log($"BASE MaxHealth: {LiveComponent.MaxHealth}");
 
             AttackComponent = new CharacterAttackComponent();
             AttackComponent.Initialize(this);
             _updateComponents.Add(AttackComponent);
 
+
             LevelSystem = GetComponent<PlayerLevelSystem>();
             if (LevelSystem == null)
-            {
                 LevelSystem = gameObject.AddComponent<PlayerLevelSystem>();
-            }
 
-            LevelSystem.ResetProgress(); 
+            LevelSystem.ResetProgress();
 
             LevelSystem.OnLevelUp += level =>
             {
                 Debug.Log($"Player leveled up! New level: {level}");
+
+                var live = (PlayerLiveComponent)LiveComponent;
+                live.AddMaxHealthBonus(10);
+
+                Debug.Log($"After Level Up — New MaxHealth: {live.MaxHealth}");
             };
 
-            LevelSystem.OnExperienceChanged += (currentExp, maxExp) =>
+            LevelSystem.OnExperienceChanged += (cur, max) =>
             {
-                Debug.Log($"Experience: {currentExp}/{maxExp}");
+                Debug.Log($"Experience: {cur}/{max}");
             };
         }
 
@@ -73,23 +86,23 @@ namespace OmniumLessons
             if (!LiveComponent.IsAlive || !GameManager.Instance.IsGameActive)
                 return;
 
-            float moveHorizontal = Input.GetAxis("Horizontal");
-            float moveVertical = Input.GetAxis("Vertical");
+            float h = Input.GetAxis("Horizontal");
+            float v = Input.GetAxis("Vertical");
 
-            Vector3 movementVector = new Vector3(moveHorizontal, 0.0f, moveVertical).normalized;
+            Vector3 move = new Vector3(h, 0, v).normalized;
 
-            MovementComponent.Move(movementVector);
-            MovementComponent.Rotation(movementVector);
+            MovementComponent.Move(move);
 
             if (CharacterTarget == null)
             {
-                MovementComponent.Rotation(movementVector);
+                MovementComponent.Rotation(move);
             }
             else
             {
-                Vector3 directionToTarget = CharacterTarget.transform.position - transform.position;
-                directionToTarget.Normalize();
-                MovementComponent.Rotation(directionToTarget);
+                Vector3 dir = CharacterTarget.transform.position - transform.position;
+                dir.Normalize();
+
+                MovementComponent.Rotation(dir);
 
                 if (Input.GetButtonDown("Jump"))
                     AttackComponent.MakeAttack();
