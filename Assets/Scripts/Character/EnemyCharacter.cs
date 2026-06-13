@@ -85,7 +85,6 @@ namespace OmniumLessons
             direction.Normalize();
             MovementComponent.Rotation(direction);
             
-            // меняем состояние на движение, если игрок отошел
             if (Vector3.Distance(CharacterTarget.transform.position,
                     _characterData.CharacterController.transform.position) > 1.5f)
             {
